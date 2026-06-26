@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartChair - Arduino Bluetooth Controller</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+            color: #333;
+        }
+
+        nav {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: #fff;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(255, 105, 180, 0.3);
+        }
+
+        nav .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.5s ease;
+        }
+
+        /* إضافة انيميشن اهتزاز للشعار */
+.logo-icon {
+    animation: vibrate 0.5s ease-in-out infinite alternate;
+    display: inline-block;
+}
+
+@keyframes vibrate {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-5px); }
+}
+
+        nav ul {
+            list-style: none;
+            display: flex;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin-left: 1rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        nav ul li a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .hero {
+            background: 
+                linear-gradient(rgba(255, 105, 180, 0.7), rgba(255, 20, 147, 0.8)),
+                url('https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: slideInFromTop 1s ease-out;
+        }
+
+        @keyframes slideInFromTop {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .app-name {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #ffffff, #ffe4e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 1rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero button {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.2rem;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            animation: fadeInUp 1s ease-out 1s both;
+        }
+
+        .hero button:hover {
+            background: #ff1493;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 20, 147, 0.3);
+        }
+
+        section {
+            padding: 6rem 5%;
+        }
+
+        .features h2, .order-form h2, .product-showcase h2, .gallery h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.8rem;
+            color: #ff1493;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .features h2.visible, .order-form h2.visible, .product-showcase h2.visible, .gallery h2.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .features h2::after, .order-form h2::after, .product-showcase h2::after, .gallery h2::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: #ff69b4;
+            margin: 1rem auto;
+            border-radius: 2px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .feature-item {
+            padding: 2.5rem;
+            background: #fff;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 5px solid #ff69b4;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .feature-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(255, 105, 180, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .feature-item h3 {
+            margin-bottom: 1.2rem;
+            color: #ff1493;
+            font-size: 1.6rem;
+        }
+
+        .feature-item p {
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+        .bilingual-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .english-text {
+            color: #ff1493;
+            font-weight: bold;
+        }
+
+        .arabic-text {
+            color: #555;
+        }
+
+        .order-form {
+            background: linear-gradient(135deg, #ffe4e9, #ffd1dc);
+            border-radius: 15px;
+            padding: 4rem;
+            margin-top: 2rem;
+        }
+
+        .order-form form {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.1);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .order-form form.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .order-form label {
+            display: block;
+            margin-bottom: 0.7rem;
+            font-weight: 600;
+            color: #ff1493;
+        }
+
+        .order-form input, .order-form textarea, .order-form select {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid #ffe4e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .order-form input:focus, .order-form textarea:focus, .order-form select:focus {
+            border-color: #ff69b4;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.2);
+        }
+
+        .order-form button {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .order-form button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 105, 180, 0.3);
+        }
+
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .color-option {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.05);
+        }
+
+        .color-sample {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            border: 3px solid transparent;
+            transition: border 0.3s, transform 0.3s;
+        }
+
+        .color-sample.selected {
+            border: 3px solid #ff1493;
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.5);
+            transform: scale(1.1);
+        }
+
+        .color-black {
+            background: #333;
+        }
+
+        .color-white {
+            background: #fff;
+            border: 1px solid #ddd;
+        }
+
+        .color-silver {
+            background: linear-gradient(135deg, #c0c0c0, #e0e0e0);
+        }
+
+        .color-gold {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+        }
+
+        footer {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            color: #fff;
+            text-align: center;
+            padding: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .product-showcase {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.1);
+            margin-top: 3rem;
+        }
+
+        .showcase-content {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            padding: 3rem;
+        }
+
+        .showcase-image {
+            flex: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.1);
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: all 0.8s ease;
+        }
+
+        .showcase-image.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .showcase-image img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .showcase-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .showcase-details {
+            flex: 1;
+            opacity: 0;
+            transform: translateX(30px);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .showcase-details.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .showcase-details h3 {
+            color: #ff1493;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .phone-control-demo {
+            background: #ffe4e9;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            border-left: 5px solid #ff69b4;
+        }
+
+        .phone-control-demo h4 {
+            color: #ff1493;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .specs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .spec-item {
+            background: #ffe4e9;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .spec-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spec-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff1493;
+        }
+
+        .spec-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .gallery {
+            background: #fff5f7;
+            border-radius: 15px;
+            padding: 3rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .single-wheelchair-image {
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.2);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .single-wheelchair-image.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .single-wheelchair-image img {
+            width: 100%;
+            height: 500px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .single-wheelchair-image:hover img {
+            transform: scale(1.02);
+        }
+
+        .image-caption {
+            margin-top: 1.5rem;
+            font-size: 1.5rem;
+            color: #ff1493;
+            font-weight: bold;
+            padding: 1rem;
+            background: #ffe4e9;
+            border-radius: 8px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease 0.3s;
+        }
+
+        .image-caption.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .wheelchair-description {
+            max-width: 700px;
+            margin: 2rem auto 0;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #555;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease 0.5s;
+        }
+
+        .wheelchair-description.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+        .price-info {
+    background: #ffe4e9;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    text-align: center;
+    border-left: 5px solid #ff69b4;
+}
+
+.price-info h3 {
+    color: #ff1493;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.price-details {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.price-item {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    min-width: 200px;
+    box-shadow: 0 3px 10px rgba(255, 105, 180, 0.1);
+}
+
+.price-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #ff1493;
+    margin-bottom: 0.5rem;
+}
+
+.price-label {
+    font-size: 1rem;
+    color: #666;
+}
+
+.quantity-selector {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    background: #ffe4e9;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.quantity-selector label {
+    margin-bottom: 0;
+    flex: 1;
+}
+
+.quantity-selector input {
+    width: 80px;
+    margin-bottom: 0;
+    text-align: center;
+}
+
+.total-price {
+    background: #ff69b4;
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+            nav {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .app-name {
+                font-size: 3rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .showcase-content {
+                flex-direction: column;
+            }
+            
+            .showcase-image img {
+                height: 300px;
+            }
+            
+            .color-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .single-wheelchair-image img {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo"><span class="logo-icon">🦼</span> SmartChair</div>
+        <ul>
+            <li><a href="#home">Home / الرئيسية</a></li>
+            <li><a href="#features">Features / الميزات</a></li>
+            <li><a href="#gallery">Gallery / معرض الصور</a></li>
+            <li><a href="#product">Product / المنتج</a></li>
+            <li><a href="#order">Order / طلب</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <h1>Smart Wheelchair</h1>
+        <div class="app-name">Arduino Bluetooth Controller</div>
+        <p>The smart wheelchair controlled by Arduino Bluetooth technology</p>
+        <p>كرسي متحرك ذكي يتحكم فيه بتقنية Arduino Bluetooth</p>
+        <button onclick="scrollToOrder()">Order Now / اطلب الآن</button>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <h2>Features / الميزات</h2>
+        <div class="feature-grid">
+            <div class="feature-item">
+                <div class="feature-icon">📱</div>
+                <h3>Arduino Bluetooth Control</h3>
+                <h3>التحكم بـ Arduino Bluetooth</h3>
+                <div class="bilingual-text">
+                    <p class="english-text">Advanced control system using Arduino and Bluetooth technology</p>
+                    <p class="arabic-text">نظام تحكم متطور باستخدام Arduino وتقنية البلوتوث</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔋</div>
+                <h3>Long Battery Life</h3>
+                <h3>بطارية طويلة الأمد</h3>
+                <div class="bilingual-text">
+                    <p class="english-text">High-quality battery for all-day use without interruption</p>
+                    <p class="arabic-text">بطارية عالية الجودة للاستخدام طوال اليوم دون انقطاع</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">💪</div>
+                <h3>Robust Design</h3>
+                <h3>تصميم متين</h3>
+                <div class="bilingual-text">
+                    <p class="english-text">Durable design with user comfort in mind</p>
+                    <p class="arabic-text">تصميم متين مع مراعاة راحة المستخدم</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section - Single Image -->
+    <section id="gallery" class="gallery">
+        <h2>Wheelchair Gallery / معرض الكراسي</h2>
+        <div class="single-wheelchair-image">
+            <img src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Smart Wheelchair for People with Special Needs">
+        </div>
+        <div class="image-caption">
+            Smart Wheelchair for People with Special Needs / كرسي متحرك ذكي لذوي الاحتياجات الخاصة
+        </div>
+        <div class="wheelchair-description">
+            <p>This advanced smart wheelchair is specifically designed to meet the needs of people with special requirements. Featuring Arduino Bluetooth technology, it provides enhanced mobility and independence.</p>
+            <p>تم تصميم هذا الكرسي المتحرك الذكي المتطور خصيصًا لتلبية احتياجات ذوي الاحتياجات الخاصة. مزودًا بتقنية Arduino Bluetooth، فهو يوفر حركة معززة واستقلالية.</p>
+        </div>
+    </section>
+
+    <!-- Product Showcase -->
+    <section id="product" class="product-showcase">
+        <h2>Product Overview / نظرة على المنتج</h2>
+        <div class="showcase-content">
+            <div class="showcase-image">
+                <img src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="SmartChair Wheelchair">
+            </div>
+            <div class="showcase-details">
+                <h3>Arduino Bluetooth Controlled Wheelchair</h3>
+                <h3>كرسي متحرك يتحكم فيه بـ Arduino Bluetooth</h3>
+                <p>This smart wheelchair features advanced Arduino-based Bluetooth control system, allowing seamless operation through smartphone applications.</p>
+                <p>يتميز هذا الكرسي المتحرك الذكي بنظام تحكم متطور يعتمد على Arduino وتقنية البلوتوث، مما يسمح بالتشغيل السلس عبر تطبيقات الهاتف الذكي.</p>
+                
+                <div class="phone-control-demo">
+                    <h4>🔧 How Arduino Control Works? / كيف يعمل التحكم بـ Arduino؟</h4>
+                    <p>1. Arduino microcontroller processes control signals / معالج Arduino يعالج إشارات التحكم</p>
+                    <p>2. Bluetooth module enables wireless communication / وحدة البلوتوث تمكن الاتصال اللاسلكي</p>
+                    <p>3. Motor drivers control wheelchair movement / مشغلات المحركات تتحكم في حركة الكرسي</p>
+                    <p>4. Smartphone app sends commands via Bluetooth / تطبيق الهاتف الذكي يرسل الأوامر عبر البلوتوث</p>
+                </div>
+                
+                <div class="specs">
+                    <div class="spec-item">
+                        <div class="spec-value">30 km</div>
+                        <div class="spec-label">Battery Range / مدى البطارية</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">6 km/h</div>
+                        <div class="spec-label">Max Speed / أقصى سرعة</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">120 kg</div>
+                        <div class="spec-label">Max Load / أقصى حمل</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">24 months</div>
+                        <div class="spec-label">Warranty / ضمان</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Form Section -->
+    <section id="order" class="order-form">
+        <h2>Place Your Order / اطلب الآن</h2>
+        <div class="price-info">
+    <h3>Pricing Information / معلومات الأسعار</h3>
+    <div class="price-details">
+        <div class="price-item">
+            <div class="price-value">3,000 EGP</div>
+            <div class="price-label">Wheelchair Price / سعر الكرسي</div>
+        </div>
+        <div class="price-item">
+            <div class="price-value">50 EGP</div>
+            <div class="price-label">Shipping Cost / تكلفة الشحن</div>
+        </div>
+        <div class="price-item">
+            <div class="price-value">All Governorates / جميع المحافظات</div>
+            <div class="price-label">Shipping Coverage / منطقة التوصيل</div>
+        </div>
+    </div>
+</div>
+        <form id="orderForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Full Name / الاسم بالكامل:</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name / أدخل اسمك الكامل">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email / البريد الإلكتروني:</label>
+                    <input type="email" id="email" name="email" required placeholder="example@email.com">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Phone Number / رقم الهاتف:</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+20 XXX XXX XXXX">
+                </div>
+                <div class="form-group">
+                    <label for="city">City / المدينة:</label>
+                    <input type="text" id="city" name="city" required placeholder="Your city / مدينتك">
+                </div>
+                <div class="quantity-selector">
+    <label for="quantity">Quantity / الكمية:</label>
+    <input type="number" id="quantity" name="quantity" min="1" max="10" value="1" required>
+</div>
+
+<!-- عرض السعر الإجمالي -->
+<div class="total-price" id="totalPrice">
+    Total Price / السعر الإجمالي: 3,050 EGP
+</div>
+            </div>
+
+            <label for="color">Wheelchair Color / لون الكرسي:</label>
+            <div class="color-options">
+                <div class="color-option" onclick="selectColor('black')">
+                    <div class="color-sample color-black" id="color-black"></div>
+                    <div>Black / أسود</div>
+                </div>
+                <div class="color-option" onclick="selectColor('white')">
+                    <div class="color-sample color-white" id="color-white"></div>
+                    <div>White / أبيض</div>
+                </div>
+                <div class="color-option" onclick="selectColor('silver')">
+                    <div class="color-sample color-silver" id="color-silver"></div>
+                    <div>Silver / فضي</div>
+                </div>
+                <div class="color-option" onclick="selectColor('gold')">
+                    <div class="color-sample color-gold" id="color-gold"></div>
+                    <div>Gold / ذهبي</div>
+                </div>
+            </div>
+            <input type="hidden" id="selectedColor" name="color" required>
+
+            <label for="address">Shipping Address / عنوان الشحن:</label>
+            <textarea id="address" name="address" required placeholder="Enter your detailed address / أدخل عنوانك بالتفصيل"></textarea>
+
+            <label for="notes">Additional Notes / ملاحظات إضافية (optional / اختياري):</label>
+            <textarea id="notes" name="notes" placeholder="Any special requirements or inquiries / أي متطلبات خاصة أو استفسارات"></textarea>
+
+            <button type="submit">Confirm Order / تأكيد الطلب</button>
+        </form>
+        <div id="confirmationMessage"></div>
+    </section>
+
+    <footer>
+        <p>SmartChair with Arduino Bluetooth Controller &copy; 2023 - All rights reserved / جميع الحقوق محفوظة</p>
+        <p>Contact us: info@smartchair.com | Phone: 0123456789 / اتصل بنا: info@smartchair.com | هاتف: 0123456789</p>
+    </footer>
+
+<script>
+    // Function to scroll to the order form
+    function scrollToOrder() {
+        document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Color selection functionality
+    let selectedColor = '';
+    
+    // Constants for pricing
+    const WHEELCHAIR_PRICE = 3000;
+    const SHIPPING_COST = 50;
+
+    // Function to calculate and update total price
+    function updateTotalPrice() {
+        const quantity = parseInt(document.getElementById('quantity').value) || 1;
+        const total = (WHEELCHAIR_PRICE * quantity) + SHIPPING_COST;
+        document.getElementById('totalPrice').textContent = 
+            'Total Price / السعر الإجمالي: ' + total.toLocaleString() + ' EGP';
+    }
+
+    function selectColor(color) {
+        selectedColor = color;
+        
+        // Remove selected class from all colors
+        document.querySelectorAll('.color-sample').forEach(sample => {
+            sample.classList.remove('selected');
+        });
+        
+        // Add selected class to chosen color
+        document.getElementById('color-' + color).classList.add('selected');
+        
+        // Update hidden input
+        document.getElementById('selectedColor').value = color;
+    }
+
+    // Handle form submission
+    document.getElementById('orderForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const quantity = document.getElementById('quantity').value;
+        const color = document.getElementById('selectedColor').value;
+        const total = (WHEELCHAIR_PRICE * parseInt(quantity)) + SHIPPING_COST;
+
+        if (!color) {
+            alert('Please select a color / يرجى اختيار لون');
+            return;
+        }
+
+        const colorNames = {
+            'black': 'Black / أسود',
+            'white': 'White / أبيض',
+            'silver': 'Silver / فضي',
+            'gold': 'Gold / ذهبي'
+        };
+
+        const confirmationMessage = document.getElementById('confirmationMessage');
+        confirmationMessage.innerHTML = 
+            '<div style="background: #ffe4e9; color: #ff1493; padding: 1.5rem; margin-top: 1.5rem; border-radius: 8px; border-left: 5px solid #ff69b4;">' +
+                '<h3 style="margin-top: 0;">Thank you, ' + name + '! / شكراً لك، ' + name + '!</h3>' +
+                '<p>Your order for ' + quantity + ' ' + colorNames[color] + ' wheelchair(s) has been received.</p>' +
+                '<p>Total amount: ' + total.toLocaleString() + ' EGP (including shipping)</p>' +
+                '<p>We will contact you at ' + phone + ' within 24 hours.</p>' +
+                '<hr style="margin: 1rem 0; border-color: #ff69b4;">' +
+                '<p>تم استلام طلبك لـ ' + quantity + ' كرسي بلون ' + colorNames[color] + '.</p>' +
+                '<p>المبلغ الإجمالي: ' + total.toLocaleString() + ' جنيه مصري (شامل الشحن)</p>' +
+                '<p>سيتصل بك فريقنا على الرقم ' + phone + ' خلال 24 ساعة.</p>' +
+            '</div>';
+
+        // Reset the form
+        document.getElementById('orderForm').reset();
+        selectedColor = '';
+        document.querySelectorAll('.color-sample').forEach(sample => {
+            sample.classList.remove('selected');
+        });
+        
+        // Reset quantity to 1
+        document.getElementById('quantity').value = 1;
+        updateTotalPrice();
+        
+        // Scroll to confirmation message
+        confirmationMessage.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Add smooth scrolling for navigation links
+    document.querySelectorAll('nav a').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            document.querySelector(targetId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Scroll animation functionality
+    function checkVisibility() {
+        const elements = document.querySelectorAll('h2, .feature-item, .single-wheelchair-image, .image-caption, .wheelchair-description, .showcase-image, .showcase-details, .spec-item, form, .price-info');
+        
+        elements.forEach(element => {
+            const elementTop = element.getBoundingClientRect().top;
+            const elementVisible = 150;
+            
+            if (elementTop < window.innerHeight - elementVisible) {
+                element.classList.add('visible');
+            }
+        });
+    }
+
+    // Update total price when quantity changes
+    document.getElementById('quantity').addEventListener('input', updateTotalPrice);
+
+    // Run on load and scroll
+    window.addEventListener('load', checkVisibility);
+    window.addEventListener('scroll', checkVisibility);
+
+    // Initialize total price on page load
+    window.addEventListener('load', updateTotalPrice);
+</script>
